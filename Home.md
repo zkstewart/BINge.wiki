@@ -23,4 +23,4 @@ in bins. Hence, these sequences get clustered together.
 # What to find in this Wiki
 Refer to the [Using BINge](https://github.com/zkstewart/BINge/wiki/Using-BINge) page for a detailed overview of each BINge function.
 
-Refer to the [Citrus Tutorial](https://github.com/zkstewart/BINge/wiki/Citrus_Tutorial) to learn how one of the BINge evaluation studies was performed and practice using the program. Through following this tutorial, you should be able to generate a script with several variables you can modify for use in your own project.
+Refer to the [Citrus Tutorial](https://github.com/zkstewart/BINge/wiki/Citrus-Tutorial) to learn how one of the BINge evaluation studies was performed and practice using the program. Through following this tutorial, you should be able to generate a script with several variables you can modify for use in your own project.
