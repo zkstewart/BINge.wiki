@@ -3,7 +3,7 @@
 In the BINge publication (forthcoming), a study is performed using four citrus species to compare its performance against several other sequence clustering tools. This tutorial will provide instruction on how this was performed in the hopes that it will assist you in running your own clustering analysis.
 
 ## Data sources
-We must first obtain the genome sequences (as FASTA files) and their annotations (as GFF3) from the [Citrus Genome DB](www.citrusgenomedb.org). The four species used in the study are Citrus reticulata ([MSYJ v1.0](https://www.citrusgenomedb.org/Analysis/89), C. sinensis ([DHSO v3.0](https://www.citrusgenomedb.org/Analysis/1749921)), C. maxima ([Cupi Majiayou v1.0](https://www.citrusgenomedb.org/Analysis/2294125)), and C. hindsii ([S3y-45 v2.0](https://www.citrusgenomedb.org/Analysis/2296403)).
+We must first obtain the genome sequences (as FASTA files) and their annotations (as GFF3) from the [Citrus Genome DB](https://www.citrusgenomedb.org/). The four species used in the study are *Citrus reticulata* ([MSYJ v1.0](https://www.citrusgenomedb.org/Analysis/89)), *C. sinensis* ([DHSO v3.0](https://www.citrusgenomedb.org/Analysis/1749921)), *C. maxima* ([Cupi Majiayou v1.0](https://www.citrusgenomedb.org/Analysis/2294125)), and *C. hindsii* ([S3y-45 v2.0](https://www.citrusgenomedb.org/Analysis/2296403)).
 
 Downloading these sources, you should have obtained the files indicated below. For ease of replication, we will assign these values to a series of variables. For your own data, you can substitute the files and use more or less files as needed.
 
@@ -24,7 +24,7 @@ The first step in any BINge analysis is to initialise a working directory. This 
 
 ```
 BINGEDIR=/home/your/location/of/the/repository/BINge # this should contain the BINge.py and BINge_post.py files
-PREFIX=citrus_tutorial # this will determine the working directory's name
+PREFIX=citrus_tutorial # this will determine the working directory name
 THREADS=8 # set to an appropriate value for your computer
 ```
 
@@ -60,8 +60,7 @@ The process of clustering can be performed simply as below.
 python ${BINGEDIR}/BINge.py cluster -d ${PREFIX} \
     --threads ${THREADS} \
     --gmapDir ${GMAPDIR} \
-    --mmseqsDir \
-    --gmapDir
+    --mmseqsDir ${MMS2DIR}
 ```
 
 The clustering process will usually not take too long, especially if running with multiple threads. After complete, you should see the `Clustering complete!` message.
@@ -104,11 +103,11 @@ for ANNOTATION in ${A1} ${A1} ${A1} ${A4}; do
 done;
 ```
 
-We should receive four outputs, one for each reference GFF3 file. These will contain clustering metric scores which will, in essense, show how closely the output clusters match the original reference loci. The `evaluate_clustering.py` script is capable of receiving outputs from several other programs (CD-HIT, Corset, PanTools, MMSeqs2, OrthoFinder, and SonicParanoid2) which were also used for the BINge study.
+We should receive four outputs, one for each reference GFF3 file. These will contain clustering metric scores which will show how closely the output clusters match the original reference loci. The `evaluate_clustering.py` script is capable of receiving outputs from several other programs (CD-HIT, Corset, PanTools, MMSeqs2, OrthoFinder, and SonicParanoid2) which were also used for the BINge study.
 
 ## Calculating clustering completeness
 
-The second process is to use compleasm to score the completeness of the clustering results. Assuming the program is installed and you have set up a database containing the `eudicots` or `eudicotyledons` database, we can set a few variables:
+The second process is to use compleasm to score the completeness of the clustering results. Assuming the program is installed and you have set up a database containing the `eudicots` or `eudicotyledons` ODB models, we can set a few variables:
 
 ```
 COMPLEASMDIR=/home/location/where/you/installed/compleasm_kit
@@ -125,4 +124,4 @@ python ${COMPLEASMDIR}/compleasm.py protein -p ${PROTEINFILE} \
     -o ${PREFIX}_compleasm;
 ```
 
-And that gives a full replication of the BINge study involving the four citrus organisms! Of course, several different ways of running BINge were also enacted i.e., with different combinations of reference genomes. After running with all four species, you could replicate those results by initialising new BINge working directories with fewer variables (`$A1/$G1 through $A4/$G4).
+And that gives a full replication of the BINge study involving the four citrus organisms! Of course, several different ways of running BINge were also enacted i.e., with different combinations of reference genomes. After running with all four species, you could replicate those results by initialising new BINge working directories with fewer variables e.g., `$A1/$G1` through `$A4/$G4`.
