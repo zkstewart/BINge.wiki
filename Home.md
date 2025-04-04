@@ -1,5 +1,4 @@
 # Introduction to BINge
-## Reason for BINge existing
 BINge (**Bin** **G**enes for **E**xpression analyses) is a sequence clustering script which aims to group alternative isoforms, orthologs, and paralogs into sequence clusters.
 Its algorithm can do this accurately while receiving multiple species' sequences as input, a feat that currently existing clustering programs cannot achieve.
 In doing so, BINge enables differential gene expression analyses to take place that compare one or many species in a way that minimises biases associated with:
