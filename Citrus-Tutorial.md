@@ -33,7 +33,6 @@ Now let's initialise the directory:
 ```
 python ${BINGEDIR}/BINge.py initialise -d ${PREFIX} \
     -i ${A1},${G1} ${A2},${G2} ${A3},${G3} ${A4},${G4} \
-    -t ${G1} ${G2} ${G3} ${G4} \
     --threads ${THREADS}
 ```
 
