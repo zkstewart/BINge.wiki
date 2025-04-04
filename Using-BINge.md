@@ -15,16 +15,27 @@
 ## 'initialise' a working directory
 The first step of a BINge clustering analysis is to 'initialise' a directory using the correspondingly named submodule in BINge.py. Sequences can be provided in a variety of formats. 
 
-- Using `-ix` you can provide FASTA sequence files such as *de novo* assembled transcriptome(s) or reference genome mRNA or CDS models.
-  - You can optionally provide three inputs here separated by commas with a format like `mrna.fasta,cds.fasta,protein.fasta` if you have predicted ORFs yourself. It is *essential* that you provide the three files in that order - mRNA, then CDS, then protein.
-- Using `-ig` you can provide pairs of genome GFF3 and FASTA annotation files from which protein-coding mRNA sequences will be extracted for you.
-- Using `-t` you can provide pairs of GFF3 and FASTA annotation files, which will provide the genome(s) as target for clustering and will also result in their sequences being extracted and included in the clustering process.
-  - If you are providing pairs of files to `-t` it becomes optional to include files with `-ix` or `-ig`. If you only provide the genome target to `-t` then you must provide at least one input to either `-ix` or `-ig`.
+- Using `-i` you can provide pairs of GFF3 and FASTA annotation files, which will provide the genome(s) as target for clustering and will also result in their sequences being extracted and included in the clustering process.
+  - If you are providing pairs of files to `-i` it becomes optional to include files with `--ix` or `--ig`. If you only provide the genome target to `-i` then you must provide at least one input to `--ix` and/or `--ig`.
+- Using `--ix` you can provide FASTA sequence files such as *de novo* assembled transcriptome(s) or reference genome mRNA or CDS models.
+  - You can optionally provide three inputs here separated by commas with a format like `mrna.fasta,cds.fasta,protein.fasta` if you have predicted ORFs yourself. It is ***essential*** that you provide the three files in that order - mRNA, then CDS, then protein!!
+- Using `--ig` you can provide pairs of genome GFF3 and FASTA annotation files from which protein-coding mRNA sequences will be extracted for you.
+  - Using `--ig` like this is a convenience, and you can always extract reference gene sequences using some other method. Importantly, the genome sequence used here will *not be used as a reference during clustering*.
 
-`-t` must receive at least one genome FASTA file to serve as a target for clustering. Multiple can be given, and if you provide a paired GFF3 annotation you will enable the clustering algorithm to be *pre-seeded* with *bins* to guide the clustering process.
+`-i` must receive at least one genome FASTA file to serve as a target for clustering. Multiple can be given, and if you provide a paired GFF3 annotation you will enable the clustering algorithm to be *pre-seeded* with *bins* to guide the clustering process.
 
 If you are inputting a GFF3 file for a microbial organism without alternative splicing, you must specify the `--microbial` argument so that BINge knows to interpret the GFF3 following a hierarchy of gene->CDS, rather than gene->mRNA->exon/CDS.
-You should also specify the NCBI translation table number with `--translation` so that the correct codon table can be used for protein translations.
+You should also specify the NCBI translation table number with `--translation` so that the correct codon table can be used for protein translations. For most bacteria and archaea, this translation table is `11`. Refer to [the NCBI genetic codes site](https://www.ncbi.nlm.nih.gov/Taxonomy/Utils/wprintgc.cgi) for more details.
+
+An example command is as follows:
+
+```
+python BINge.py initialise -d /location/of/working/directory \
+    -i /location/of/genome1.gff3,/location/of/genome1.fasta /location/of/genome2.fasta \ # at least one .fasta file is mandatory, .gff3 file following a comma is optional for 'pre-seeding'
+    --ix /location/of/transcriptome1.fasta \ # optional input of mRNA or CDS such as from a transcriptome
+    --ig /location/of/annotation1.gff3,/location/of/annotation1.fasta \ # optional input of reference gene sequences without using genome as a reference
+    --threads 8
+```
 
 ## 'cluster' a working directory
 After a directory has been 'initialise'd, all the prerequisite files for clustering will exist in the working directory. You can make use of the default (and recommended) BINge parameters by leaving them blank.
