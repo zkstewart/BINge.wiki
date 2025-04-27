@@ -15,12 +15,14 @@
 ## 'initialise' a working directory
 The first step of a BINge clustering analysis is to 'initialise' a directory using the correspondingly named submodule in BINge.py. Sequences can be provided in a variety of formats. 
 
-- Using `-i` you can provide pairs of GFF3 and FASTA annotation files, which will provide the genome(s) as target for clustering and will also result in their sequences being extracted and included in the clustering process.
-  - If you are providing pairs of files to `-i` it becomes optional to include files with `--ix` or `--ig`. If you only provide the genome target to `-i` then you must provide at least one input to `--ix` and/or `--ig`.
+- Using `-i` you can provide one or more FASTA genome files which will provide the genome(s) as target for clustering. Each genome can be **optionally** provided with a paired GFF3 annotation, which will also result in their sequences being extracted and included in the clustering process.
+  - Provide pairs of files in the format **and order** of `genome.gff3,genome.fasta`. Otherwise, just give a single `genome.fasta` file.
+  - If you are providing pairs of files to `-i` it becomes optional to include files with `--ix` or `--ig`. If you only provide the genome target to `-i` then you must provide at least one input to `--ix` or `--ig`.
 - Using `--ix` you can provide FASTA sequence files such as *de novo* assembled transcriptome(s) or reference genome mRNA or CDS models.
+  - Typically, you should just provide mRNA or CDS model FASTA file(s) here. That will let BINge ensure that all sequence IDs are available and recognised in downstream steps.
   - You can optionally provide three inputs here separated by commas with a format like `mrna.fasta,cds.fasta,protein.fasta` if you have predicted ORFs yourself. It is ***essential*** that you provide the three files in that order - mRNA, then CDS, then protein!!
 - Using `--ig` you can provide pairs of genome GFF3 and FASTA annotation files from which protein-coding mRNA sequences will be extracted for you.
-  - Using `--ig` like this is a convenience, and you can always extract reference gene sequences using some other method. Importantly, the genome sequence used here will *not be used as a reference during clustering*.
+  - Using `--ig` like this is a convenience, and you can always extract reference gene sequences using some other method to provide them with `--ix`. Importantly, the genome sequence used here will *not be used as a reference during clustering*.
 
 `-i` must receive at least one genome FASTA file to serve as a target for clustering. Multiple can be given, and if you provide a paired GFF3 annotation you will enable the clustering algorithm to be *pre-seeded* with *bins* to guide the clustering process.
 
