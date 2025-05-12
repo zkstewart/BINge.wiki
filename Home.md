@@ -1,4 +1,4 @@
-![binge_logo](https://raw.githubusercontent.com/wiki/zkstewart/BINge/images/binge_logo.png)
+<img src="https://raw.githubusercontent.com/wiki/zkstewart/BINge/images/binge_logo.jpg" alt="BINge logo" width=400 >
 
 # Introduction to BINge
 BINge (**Bin** **G**enes for **E**xpression analyses) is a sequence clustering script which aims to group alternative isoforms, orthologs, and paralogs into sequence clusters.
