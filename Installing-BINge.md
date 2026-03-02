@@ -40,7 +40,7 @@ Now, run the below command to set up a conda environment inclusive of all softwa
 
 ```
 conda create -n binge "python >=3.11,<=3.13" networkx scikit-learn intervaltree goatools biopython pyfaidx numpy gmap mmseqs2 salmon cd-hit "ncls >=0.0.68" -y
-conda activate tmpbinge
+conda activate binge
 ```
 
 At this point you should have a working Python installation. In your command terminal, if you enter `python --version` you should see a message akin to:
