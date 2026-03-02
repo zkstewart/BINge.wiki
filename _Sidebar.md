@@ -1,4 +1,5 @@
 * [BINge Wiki Home](Home)
+* [Prerequisites](Prerequisites)
 * [Installing BINge](Installing-BINge)
 * [Using BINge](Using-BINge)
 * [Citrus Tutorial](Citrus-Tutorial)

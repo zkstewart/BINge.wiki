@@ -6,7 +6,27 @@ Conda is available on all operating systems, and can be obtained as the main ***
 
 For help with installing this, see the [Anaconda documentation](https://www.anaconda.com/docs/getting-started/getting-started).
 
-# Setting up a conda environment for BINge
+# Option 1: Automatically install BINge as a conda package
+
+BINge has its own package available through the bioconda channel. You should install it as its own environment to ensure compatible program versions. Try using a command like the following.
+
+```
+conda create -n binge bioconda::binge
+conda activate binge
+```
+
+This should automatically handle all prerequisites for using BINge. You can then test that BINge is available by invoking the executables like:
+
+```
+BINge -h
+BINge_post -h
+```
+
+This differs to how you run BINge when obtaining it as demonstrated in option 2 below, where the BINge scripts must be invoked as `python /location/of/BINge.py -h` for example. If you see this method of invocation being used anywhere in this documentation, you should adapt any commands to account for this change.
+
+# Option 2: Manually setting up a conda environment for BINge
+
+## Option 2.1: Create conda environment
 
 First, configure your conda channel to ensure that you are obtaining public channel packages, and avoid any licensing issues. This may not be a concern for you, but if it's just as easy, why not?
 
@@ -16,35 +36,20 @@ conda config --add channels conda-forge
 conda config --set channel_priority strict
 ```
 
-Now, run the below command to set up a new environment for running BINge.
+Now, run the below command to set up a conda environment inclusive of all software and packages detailed at the [Prerequisites](https://github.com/zkstewart/BINge/wiki/Prerequisites) page. We will start by obtaining the Python packages and external bioinformatic software using the command below:
 
-`conda create -n binge python`
+```
+conda create -n binge "python >=3.11,<=3.13" networkx scikit-learn intervaltree goatools biopython pyfaidx numpy gmap mmseqs2 salmon cd-hit "ncls >=0.0.68" -y
+conda activate tmpbinge
+```
 
-For now, we just want a blank environment containing Python. We will build on this shortly.
-
-# Validating Python installation
-
-At this point you should have a working Python installation. In your command terminal, if you enter:
-
-`python --version`
-
-You should see some message akin to:
+At this point you should have a working Python installation. In your command terminal, if you enter `python --version` you should see a message akin to:
 
 `Python 3.X.X`
 
-You should make sure your Python version is `3.9` or higher, as BINge has not been validated to be compatible with older versions.
+You should make sure your Python version is `3.9` or higher, as BINge has not been validated to be compatible with older versions. For now, versions higher than `3.13` are not explicitly supported in part due to conda package incompatibilities. Additionally, the author would need to perform adequate testing as newer Python versions become available to ensure correct functionality.
 
-# Installing Python prerequisites
-
-The next step is to install the Python packages as listed [on the main README page](https://github.com/zkstewart/BINge?tab=readme-ov-file#prerequisites). The below command should do this all automatically.
-
-```
-conda install networkx scikit-learn intervaltree goatools biopython pyfaidx numpy -y # conda-forge
-conda install gmap mmseqs2 salmon cd-hit -y # bioconda
-pip install ncls
-```
-
-# Obtaining BINge
+## Option 2.2: Obtain the BINge source code
 
 Now that you have an environment ready to run BINge, we need to obtain the software. You can do that by going to a location you'd like to store BINge's code, then cloning the repository like:
 
@@ -52,82 +57,20 @@ Now that you have an environment ready to run BINge, we need to obtain the softw
 git clone https://github.com/zkstewart/BINge.git
 ```
 
-As a collection of Python scripts, you do not need to compile the software.
+Alternatively, you can obtain the latest release from [the releases section of this repository](https://github.com/zkstewart/BINge/releases) and decompressing the archive at a suitable location.
 
-# Validating BINge installation
-
-At this point, BINge should be available to run. You can check this by doing a few things.
-
-First, check that `BINge.py` returns help information when requested. After doing the below:
+As a collection of Python scripts, you do not need to compile the software, and it should be available to run immediately. You can check this by requesting help information from each psQTL script. To begin, do the below:
 
 ```
 cd BINge
 python BINge.py -h
 ```
 
-You should see a message like the below:
+You should see a message which begins with:
 
-```
-usage: BINge.py [-h] [-v] {initialise,init,cluster,view} ...
+`usage: BINge.py [-h] [-v] {initialise,init,cluster,view} ...`
 
-BINge.py pipelines the first steps of a BINge clustering analysis. Set up a working directory with 'initialise' and then run 'cluster' to perform the clustering analysis. Use 'view' to see the metadata of an
-analysis directory.
-
-positional arguments:
-  {initialise,init,cluster,view}
-    initialise (init)   Initialise a working directory for the BINge pipeline
-    cluster             Run BINge clustering analysis
-    view                View the metadata of an analysis directory
-
-options:
-  -h, --help            show this help message and exit
-  -v, --version         show program's version number and exit
-```
-
-If you ask `BINge_post.py` to show you its help information:
-
-```
-python BINge_post.py -h
-```
-
-You should also see a message like the below:
-
-```
-usage: BINge_post.py [-h] [-v] {blast,salmon,filter,representatives,dge,annotate} ...
-
-BINge_post.py provides the ability to 'filter' clusters from a BINge clustering analysis, as well as pick 'representatives' for each cluster. Data required to do this (i.e., BLAST and salmon read
-quantification) is facilitated by the 'blast' and 'salmon' options, respectively. Note that the term 'BLAST' is being used informally; the MMseqs2 program is used for any sequence similarity searches.
-
-positional arguments:
-  {blast,salmon,filter,representatives,dge,annotate}
-    blast               Run MMseqs2 query against a database
-    salmon              Run salmon read quantification against sequences
-    filter              Run filtering to remove low-quality clusters
-    representatives     Pick representative sequences for each cluster
-    dge                 Format inputs for downstream DGE analysis
-    annotate            Produce an annotation table for clusters
-
-options:
-  -h, --help            show this help message and exit
-  -v, --version         show program's version number and exit
-```
-
-The last thing you can do to make sure everything is working is run a few *unit tests* that ensure that various parts of BINge are operating as expected. To do this, try:
-
-```
-cd tests
-python test_units.py
-```
-
-This should return a message that looks like the below:
-
-```
-..................
-----------------------------------------------------------------------
-Ran 18 tests in 0.115s
-
-OK
-```
+Note: when obtaining the software using option 2, you must invoke the BINge scripts using python as e.g., `python /location/of/BINge/BINge.py` rather than `BINge` as you would do for option 1. Aside from the difference in program invocation, everything else behaves identically.
 
 # Anything else?
 

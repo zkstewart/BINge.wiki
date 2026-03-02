@@ -13,7 +13,7 @@
 
 # Clustering with BINge
 ## 'initialise' a working directory
-The first step of a BINge clustering analysis is to 'initialise' a directory using the correspondingly named submodule in BINge.py. Sequences can be provided in a variety of formats. 
+The first step of a BINge clustering analysis is to 'initialise' a directory using the correspondingly named submodule in BINge. Sequences can be provided in a variety of formats. 
 
 - Using `-i` you can provide one or more FASTA genome files which will provide the genome(s) as target for clustering. Each genome can be **optionally** provided with a paired GFF3 annotation, which will also result in their sequences being extracted and included in the clustering process.
   - Provide pairs of files in the format **and order** of `genome.gff3,genome.fasta`. Otherwise, just give a single `genome.fasta` file.
@@ -32,7 +32,7 @@ You should also specify the NCBI translation table number with `--translation` s
 An example command is as follows:
 
 ```
-python BINge.py initialise -d /location/of/working/directory \
+BINge initialise -d /location/of/working/directory \
     -i /location/of/genome1.gff3,/location/of/genome1.fasta /location/of/genome2.fasta \ # at least one .fasta file is mandatory, .gff3 file following a comma is optional for 'pre-seeding'
     --ix /location/of/transcriptome1.fasta \ # optional input of mRNA or CDS such as from a transcriptome
     --ig /location/of/annotation1.gff3,/location/of/annotation1.fasta \ # optional input of reference gene sequences without using genome as a reference
@@ -43,7 +43,7 @@ python BINge.py initialise -d /location/of/working/directory \
 After a directory has been 'initialise'd, all the prerequisite files for clustering will exist in the working directory. You can make use of the default (and recommended) BINge parameters by leaving them blank.
 Hence, clustering can be performed as simply as:
 
-`python BINge.py cluster -d /location/of/working/directory --threads 8`
+`BINge cluster -d /location/of/working/directory --threads 8`
 
 If you specified `--microbial` during 'initialise' you should do so again.
 
@@ -73,14 +73,14 @@ Hence, it contains one comment line at the start, followed by a header row, then
 cluster group, with the sequence's ID (second column) followed by whether the cluster was binned or unbinned (third column). 
 
 # Downstream processing of clustering results
-`BINge_post.py` offers several utilities to make use of a clustering result and/or convert it into more useful formats.
+`BINge_post` offers several utilities to make use of a clustering result and/or convert it into more useful formats.
 Several of these utilities rely on or benefit from running a MMseqs2 search and/or mapping reads to sequences using salmon.
 
 ## 'blast' a working directory
-The `BINge_post.py blast` module enables one to BLAST (using it as a verb, not as the program name!) the sequences that were clustered to a database of sequences.
+The `BINge_post blast` module enables one to BLAST (using it as a verb, not as the program name!) the sequences that were clustered to a database of sequences.
 These results can be used for later filtering of clusters, or output of an annotation table. This can be done like in the following example:
 
-`python BINge_post.py blast -d /location/of/working/directory -t database.fasta -s <protein / nucleotide> --threads 8`
+`BINge_post blast -d /location/of/working/directory -t database.fasta -s <protein / nucleotide> --threads 8`
 
 - The file given to `-t` can be any sequence file, but for compatibility with later annotation table generation, you should provide a UniRef database e.g., UniRef90.
 - The value given to `-s` should indicate the molecule type of the `-t` sequence.
@@ -89,10 +89,10 @@ These results can be used for later filtering of clusters, or output of an annot
 You will find the resulting file at `/location/of/working/directory/blast/MMseqs2_results.tsv`
 
 ## use 'salmon' on a working directory
-The `BINge_post.py salmon` module enables one to use salmon to map reads against the sequences that were clustered. These results can be used for later filtering of
+The `BINge_post salmon` module enables one to use salmon to map reads against the sequences that were clustered. These results can be used for later filtering of
 clusters, or for use in DGE analysis. A simple example is as follows:
 
-`python BINge_post.py salmon -d /location/of/working/directory -r /location/of/reads -s .fq.gz --threads 8`
+`BINge_post salmon -d /location/of/working/directory -r /location/of/reads -s .fq.gz --threads 8`
 
 - One or more directories can be provided to `-r` which will be searched for all files ending in the suffix given to `-s`.
 - For paired reads, you must ensure that `1` and `2` immediately precedes the suffix given to `-s`.
@@ -106,7 +106,7 @@ The raw results of BINge clustering contain both *binned* and *unbinned* cluster
 Or, if your reference genome(s) are incomplete, you might instead just want to filter these *unbinned* clusters to remove spurious or low-quality ones.
 You can do that like:
 
-`python BINge_post.py filter -d /location/of/working/directory --useBLAST --useSalmon --readLength 150`
+`BINge_post filter -d /location/of/working/directory --useBLAST --useSalmon --readLength 150`
 
 - The options `--useBLAST` and `--useSalmon` are available if you've run their corresponding modules beforehand. Doing so allows you to filter out clusters that fail to obtain a good BLAST result,
 or which fail to obtain much read coverage.
@@ -116,7 +116,7 @@ or which fail to obtain much read coverage.
 - Alternatively, you might specify `--justDropUnbinned` to remove any *unbinned* sequence clusters and ignore any other fancy filtering.
   - This is *probably ideal* if you are confident that your genome reference(s) are highly complete, in which case *unbinned* sequences are likely to be spurious. This is *not ideal* if unbinned sequences may correspond to orphan genes that don't exist in your reference genome(s)!
 
-After running 'filter', any downstream use of 'representatives' or 'dge' will automatically preference this result. You can override the automatic preferencing of `BINge_post.py` at any point
+After running 'filter', any downstream use of 'representatives' or 'dge' will automatically preference this result. You can override the automatic preferencing of `BINge_post` at any point
 by using the `--analysis` argument to specifically indicate which run folder you want to use. Otherwise, we default to 1) using filtered results over raw results, and 2) using the most recent
 results.
 
@@ -126,7 +126,7 @@ You will find the resulting file `BINge_clustering_result.filtered.tsv` at `/loc
 Since each cluster represents a putative locus, you may want just one sequence from each cluster which you can take as being *representative* of all the other sequences in that cluster.
 This could enable completeness analysis of clustering results using BUSCO/compleasm, or functional annotation of sequence clusters. You can do this like:
 
-`python BINge_post.py representatives -d /location/of/working/directory --useBLAST --useSalmon`
+`BINge_post representatives -d /location/of/working/directory --useBLAST --useSalmon`
 
 - The options here are like that seen when using 'filter'.
 - Instead, we can `--useBLAST` evidence to select a representative from a cluster which has the best BLAST result to your chosen database.
@@ -140,7 +140,7 @@ Three files should exist, starting with the prefix `BINge_clustering_representat
 After running 'salmon', BINge will help you to make use of these read counts alongside the most recent 'filter' analysis or, if no filtering has been done, the most recent raw clustering result.
 This is done like:
 
-`python BINge_post.py dge -d /location/of/working/directory`
+`BINge_post dge -d /location/of/working/directory`
 
 No optional parameters are needed for this submodule. It will create outputs at `/location/of/working/directory/dge/run_<hash>` or `/location/of/working/directory/dge/most_recent` if you have no run any other 'dge' analyses.
 The contents of this directory include:
@@ -152,10 +152,10 @@ The contents of this directory include:
 - A `salmon_samples.txt` which is used by the R script for locating your salmon alignment files.
 
 ## 'annotate' a working directory
-If you've run 'blast' against a UniRef database and also picked 'representatives', then the `BINge_post.py annotate` submodule will allow you to generate an annotation table relating clusters to their best BLAST hits, gene names, and gene ontologies.
+If you've run 'blast' against a UniRef database and also picked 'representatives', then the `BINge_post annotate` submodule will allow you to generate an annotation table relating clusters to their best BLAST hits, gene names, and gene ontologies.
 To do this, you should run something like:
 
-`python BINge_post.py annotate -d /location/of/working/directory -id /location/of/idmapping_selected.tab -io /location/of/go.obo`
+`BINge_post annotate -d /location/of/working/directory -id /location/of/idmapping_selected.tab -io /location/of/go.obo`
 
 As indicated, you must provide the `idmapping_selected.tab` file as found from [the UniProtKB FTP site](https://ftp.uniprot.org/pub/databases/uniprot/current_release/knowledgebase/idmapping/) as well as
 a `go.obo` file as found from [the Gene Ontology downloads site](https://geneontology.org/docs/download-ontology/).
