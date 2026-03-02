@@ -59,7 +59,7 @@ git clone https://github.com/zkstewart/BINge.git
 
 Alternatively, you can obtain the latest release from [the releases section of this repository](https://github.com/zkstewart/BINge/releases) and decompressing the archive at a suitable location.
 
-As a collection of Python scripts, you do not need to compile the software, and it should be available to run immediately. You can check this by requesting help information from each psQTL script. To begin, do the below:
+As a collection of Python scripts, you do not need to compile the software, and it should be available to run immediately. You can check this by requesting help information from each BINge script. To begin, do the below:
 
 ```
 cd BINge
