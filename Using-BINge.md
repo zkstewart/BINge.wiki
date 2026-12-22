@@ -1,6 +1,7 @@
 # Table of Contents
 - [Clustering with BINge](#clustering-with-binge)
   - ['initialise' a working directory](#initialise-a-working-directory)
+  - [Choosing an aligner](#choosing-an-aligner)
   - ['cluster' a working directory](#cluster-a-working-directory)
   - [Interpreting results](#interpreting-results)
 - [Downstream processing of clustering results](#downstream-processing-of-clustering-results)
@@ -29,6 +30,11 @@ The first step of a BINge clustering analysis is to 'initialise' a directory usi
 If you are inputting a GFF3 file for a microbial organism without alternative splicing, you must specify the `--microbial` argument so that BINge knows to interpret the GFF3 following a hierarchy of gene->CDS, rather than gene->mRNA->exon/CDS.
 You should also specify the NCBI translation table number with `--translation` so that the correct codon table can be used for protein translations. For most bacteria and archaea, this translation table is `11`. Refer to [the NCBI genetic codes site](https://www.ncbi.nlm.nih.gov/Taxonomy/Utils/wprintgc.cgi) for more details.
 
+GFF3 files from NCBI RefSeq can be used as they are, without needing to filter them beforehand. BINge handles some special cases as follows:
+
+- Trans-spliced genes are extracted correctly if their exons and CDS have been numbered using the `part` attribute, as is done by NCBI. Without this, genes which are trans-spliced from both strands are skipped with a warning.
+- Microbial genes which have several alternative CDS are represented by the longest one.
+
 An example command is as follows:
 
 ```
@@ -39,13 +45,22 @@ BINge initialise -d /location/of/working/directory \
     --threads 8
 ```
 
+## Choosing an aligner
+During 'initialise', BINge aligns all sequences against each genome that was given to `-i`. This is done using minimap2 by default, and you can choose to use GMAP with `--aligner gmap`. Prior to version 1.3.0, GMAP was the only option.
+
+- Both programs give very similar clustering results, but minimap2 is many times faster.
+- You should use GMAP if you want to reproduce results from an older version of BINge, or compare against them.
+- minimap2 needs enough memory to index each genome. As a guide, the 1.4 Gb zebrafish genome used 14 GB of memory; expect larger genomes to need proportionally more.
+- If the program you want to use isn't in your PATH, specify its location with `--minimap2Dir` or `--gmapDir`. Using `--gmapDir` implies that you want to use GMAP.
+- A working directory can only contain alignments from one program. If you resume a directory that was previously initialised, BINge will continue using the same program as before. To try the other one, initialise a new directory.
+
 ## 'cluster' a working directory
 After a directory has been 'initialise'd, all the prerequisite files for clustering will exist in the working directory. You can make use of the default (and recommended) BINge parameters by leaving them blank.
 Hence, clustering can be performed as simply as:
 
 `BINge cluster -d /location/of/working/directory --threads 8`
 
-If you specified `--microbial` during 'initialise' you should do so again.
+BINge remembers if you specified `--microbial` during 'initialise', so you do not need to specify it here.
 
 ## Interpreting results
 BINge will run everything within the specified `-d` working directory, and produce a result file with the name `BINge_clustering_result.tsv` within a run folder identified by
@@ -53,24 +68,29 @@ a hash of its parameters. An example directory structure might be like:
 
 `/location/of/working/directory/analysis/run_55f3403b67b7371cb2eb/BINge_clustering_result.tsv`
 
-The output file is tab separated into three columns with a format like:
+The output file is tab separated into four columns with a format like:
 
 ```
 #BINge clustering information file
-cluster_num  sequence_id  cluster_type
-0  sequence1  binned
-0  sequence2  binned
-1  sequence3  binned
-1  sequence4  binned
-2  sequence5  binned
+cluster_num  sequence_id  cluster_type  sequence_file
+0  sequence1  binned  genome1
+0  sequence2  binned  annotations1
+1  sequence3  binned  genome1
+1  sequence4  binned  transcriptome1
+2  sequence5  binned  transcriptome1
 ...
-10001  sequenceN  unbinned
-10002  sequenceN+1  unbinned
+10001  sequenceN  unbinned  transcriptome1
+10002  sequenceN+1  unbinned  transcriptome1
 ...
 ```
 
 Hence, it contains one comment line at the start, followed by a header row, then by the actual results rows. Sequences with the same cluster number (first column) belong to the same
-cluster group, with the sequence's ID (second column) followed by whether the cluster was binned or unbinned (third column). 
+cluster group, with the sequence's ID (second column) followed by whether the cluster was binned or unbinned (third column).
+
+The fourth column indicates which input file the sequence came from, since different files are allowed to contain the same sequence IDs. Files are numbered in the order that you provided them, with `genome` being from `-i`, `annotations` from `--ig`,
+and `transcriptome` from `--ix`. Use `BINge view -d /location/of/working/directory` to see which file each of these refers to.
+
+Results from BINge versions prior to 1.2.0 lack the fourth column, and cannot be used with newer versions of `BINge_post`. You should run 'initialise' and 'cluster' again in a new directory to update them.
 
 # Downstream processing of clustering results
 `BINge_post` offers several utilities to make use of a clustering result and/or convert it into more useful formats.

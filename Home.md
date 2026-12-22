@@ -12,7 +12,7 @@ The solution to these biases is to not just map to a single species' reference m
 optimally to its own sequences, and so on. Then we can tally the number of alignments made to all the sequences in a cluster after they've been quantified taking sequence length bias into account. 
 
 # What does BINge actually do?
-BINge automates the alignment of the input sequences against the genome sequences using GMAP. A **_bin_** will be positioned along the genome where these sequences align, or where a gene has been annotated onto the
+BINge automates the alignment of the input sequences against the genome sequences using minimap2 (or, optionally, GMAP). A **_bin_** will be positioned along the genome where these sequences align, or where a gene has been annotated onto the
 genome in a GFF3 file. This **_bin_** loosely corresponds to an exon, and BINge will remember any sequences which align over that _binned_ position.
 
 After this, BINge will look at each input sequence to see how many times other sequences were placed into the same bin with it. Fundamentally, this is measuring how many exons the input sequence shares in

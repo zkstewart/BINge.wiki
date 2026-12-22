@@ -1,6 +1,6 @@
 # Using BINge to cluster four citrus species
 
-In the BINge publication (forthcoming), a study is performed using four citrus species to compare its performance against several other sequence clustering tools. This tutorial will provide instruction on how this was performed in the hopes that it will assist you in running your own clustering analysis.
+In the [BINge publication](https://doi.org/10.1111/1755-0998.70137), a study is performed using four citrus species to compare its performance against several other sequence clustering tools. This tutorial will provide instruction on how this was performed in the hopes that it will assist you in running your own clustering analysis.
 
 ## Data sources
 We must first obtain the genome sequences (as FASTA files) and their annotations (as GFF3) from the [Citrus Genome DB](https://www.citrusgenomedb.org/). The four species used in the study are *Citrus reticulata* ([MSYJ v1.0](https://www.citrusgenomedb.org/Analysis/89)), *C. sinensis* ([DHSO v3.0](https://www.citrusgenomedb.org/Analysis/1749921)), *C. maxima* ([Cupi Majiayou v1.0](https://www.citrusgenomedb.org/Analysis/2294125)), and *C. hindsii* ([S3y-45 v2.0](https://www.citrusgenomedb.org/Analysis/2296403)).
@@ -28,11 +28,19 @@ PREFIX=citrus_tutorial # this will determine the working directory name
 THREADS=8 # set to an appropriate value for your computer
 ```
 
+We also need to make sure we have an aligner available. The study was performed using GMAP, so we will use that here to replicate it. For your own data, you can leave out the `--aligner` and `--gmapDir` arguments to use minimap2 instead, which gives very similar results and is many times faster. If you are using a version of BINge older than 1.3.0, you must leave out `--aligner` as it always uses GMAP.
+
+```
+GMAPDIR=/home/location/where/you/installed/gmap # this should contain the 'gmap' and 'gmap_build' executables
+```
+
 Now let's initialise the directory:
 
 ```
 python ${BINGEDIR}/BINge.py initialise -d ${PREFIX} \
     -i ${A1},${G1} ${A2},${G2} ${A3},${G3} ${A4},${G4} \
+    --aligner gmap \
+    --gmapDir ${GMAPDIR} \
     --threads ${THREADS}
 ```
 
@@ -40,16 +48,15 @@ Providing pairs of genome FASTA and GFF3 through `-i` will do two things. Firstl
 
 There are other ways you can input files to BINge as well. In brief, you must always set at least one reference genome through `-i` (with or without a paired GFF3 annotation), and you can set other sequences to be clustered through the `--ig` or `--ix` arguments; these sequences and genomes won't be used as references.
 
-That aside, you may need to wait a relatively short period of time here. Sequence extraction is a bit slow, especially for big (e.g., human-sized) genomes.
+That aside, you will need to wait for some time here, as this is when all sequences are aligned against each genome. This is slow when using GMAP, so expect it to take an hour or more.
 
 After initialisation has completed, you should see a message saying `Initialisation complete!`
 
 ## Cluster sequences
 
-Before clustering, we need to make sure we have the GMAP and MMseqs2 programs available. Assuming they're not in your PATH, we can set some variables to make sure BINge can locate the programs.
+Before clustering, we need to make sure we have MMseqs2 available. Assuming it's not in your PATH, we can set a variable to make sure BINge can locate the program.
 
 ```
-GMAPDIR=/home/location/where/you/installed/gmap # this should contain the 'gmap' and 'gmap_build' executables
 MMS2DIR=/home/location/where/you/installed/mmseqs # this should contain the 'mmseqs' executable
 ```
 
@@ -58,7 +65,6 @@ The process of clustering can be performed simply as below.
 ```
 python ${BINGEDIR}/BINge.py cluster -d ${PREFIX} \
     --threads ${THREADS} \
-    --gmapDir ${GMAPDIR} \
     --mmseqsDir ${MMS2DIR}
 ```
 
@@ -92,7 +98,7 @@ Each run is associated with a hash code (e.g., `run_55f34...`) and the above var
 After this, we'll perform the evaluation for each reference file.
 
 ```
-for ANNOTATION in ${A1} ${A1} ${A1} ${A4}; do
+for ANNOTATION in ${A1} ${A2} ${A3} ${A4}; do
     BASEPREFIX=$(basename ${ANNOTATION});
     python ${BINGEDIR}/utilities/evaluate_clustering.py -g ${ANNOTATION} \
         -p binge \
@@ -110,7 +116,7 @@ The second process is to use compleasm to score the completeness of the clusteri
 
 ```
 COMPLEASMDIR=/home/location/where/you/installed/compleasm_kit
-COMPLEASMDB={COMPLEASMDIR}/db # or as appropriate
+COMPLEASMDB=${COMPLEASMDIR}/db # or as appropriate
 LINEAGE=eudicots # or eudicotyledons with newer BUSCO ODB versions
 PROTEINFILE=${PREFIX}/representatives/run_*/BINge_clustering_representatives.aa
 ```
