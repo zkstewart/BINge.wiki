@@ -3,13 +3,11 @@
 BINge is written in Python and requires a modern version 3 [note: development occurred using >= 3.9, and I'm not sure how far backwards its compatibility goes].
 
 BINge and its associated utility scripts makes use of several other Python packages which include:
-- networkx (https://networkx.org/)
-- intervaltree (https://github.com/chaimleib/intervaltree)
 - goatools (https://github.com/tanghaibao/goatools)
 - biopython (https://biopython.org/)
 - pyfaidx (https://pypi.org/project/pyfaidx/)
 - numpy (https://numpy.org/)
-- scipy (https://scipy.org/); only used by the scripts that evaluate clustering results
+- scipy (https://scipy.org/)
 - scikit-learn (https://scikit-learn.org/); only used when running the unit tests
 
 It also calls upon external programs including:

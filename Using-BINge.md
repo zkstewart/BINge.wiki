@@ -48,7 +48,8 @@ BINge initialise -d /location/of/working/directory \
 ## Choosing an aligner
 During 'initialise', BINge aligns all sequences against each genome that was given to `-i`. This is done using minimap2 by default, and you can choose to use GMAP with `--aligner gmap`. Prior to version 1.3.0, GMAP was the only option.
 
-- Both programs give very similar clustering results, but minimap2 is many times faster.
+- Both programs give very similar clustering results for closely related species, and minimap2 is many times faster.
+- Consider using GMAP if your species are distantly related. In a test with human and mouse, GMAP was able to place 29% of mouse genes along the human genome compared to 23% with minimap2, which means more of their orthologs are clustered together.
 - You should use GMAP if you want to reproduce results from an older version of BINge, or compare against them.
 - minimap2 needs enough memory to index each genome. As a guide, the 1.4 Gb zebrafish genome used 14 GB of memory; expect larger genomes to need proportionally more.
 - If the program you want to use isn't in your PATH, specify its location with `--minimap2Dir` or `--gmapDir`. Using `--gmapDir` implies that you want to use GMAP.
@@ -63,10 +64,9 @@ Hence, clustering can be performed as simply as:
 BINge remembers if you specified `--microbial` during 'initialise', so you do not need to specify it here.
 
 ## Interpreting results
-BINge will run everything within the specified `-d` working directory, and produce a result file with the name `BINge_clustering_result.tsv` within a run folder identified by
-a hash of its parameters. An example directory structure might be like:
+BINge will run everything within the specified `-d` working directory, and produce a result file with the name `BINge_clustering_result.tsv` within its `analysis` folder:
 
-`/location/of/working/directory/analysis/run_55f3403b67b7371cb2eb/BINge_clustering_result.tsv`
+`/location/of/working/directory/analysis/BINge_clustering_result.tsv`
 
 The output file is tab separated into four columns with a format like:
 
@@ -95,6 +95,8 @@ and `transcriptome` from `--ix`. Use `BINge view -d /location/of/working/directo
 
 Results from BINge versions prior to 1.2.0 lack the fourth column, and cannot be used with newer versions of `BINge_post`. You should run 'initialise' and 'cluster' again in a new directory to update them.
 
+Alongside this is a file called `BINge_chimeras.tsv`. It lists the ID and input file of any sequences that contain more than one gene, which are left out of the clustering results. Sequences are considered to be chimeras if they contain most of the sequence from two different clusters, and these clusters don't overlap each other.
+
 # Downstream processing of clustering results
 `BINge_post` offers several utilities to make use of a clustering result and/or convert it into more useful formats.
 Several of these utilities rely on or benefit from running a MMseqs2 search and/or mapping reads to sequences using salmon.
@@ -117,6 +119,7 @@ clusters, or for use in DGE analysis. A simple example is as follows:
 
 `BINge_post salmon -d /location/of/working/directory -r /location/of/reads -s .fq.gz --threads 8`
 
+- You must run `BINge cluster` first. Any chimeras it finds are left out when running salmon, so that their reads are assigned to the genes they belong to.
 - One or more directories can be provided to `-r` which will be searched for all files ending in the suffix given to `-s`.
 - For paired reads, you must ensure that `1` and `2` immediately precedes the suffix given to `-s`.
   - For example, if you indicate `-s .fq.gz` then we would expect to find files like sampleA_**1.fq.gz** and sampleB_**2.fq.gz**.
@@ -139,11 +142,11 @@ or which fail to obtain much read coverage.
 - Alternatively, you might specify `--justDropUnbinned` to remove any *unbinned* sequence clusters and ignore any other fancy filtering.
   - This is *probably ideal* if you are confident that your genome reference(s) are highly complete, in which case *unbinned* sequences are likely to be spurious. This is *not ideal* if unbinned sequences may correspond to orphan genes that don't exist in your reference genome(s)!
 
-After running 'filter', any downstream use of 'representatives' or 'dge' will automatically preference this result. You can override the automatic preferencing of `BINge_post` at any point
-by using the `--analysis` argument to specifically indicate which run folder you want to use. Otherwise, we default to 1) using filtered results over raw results, and 2) using the most recent
-results.
+After running 'filter', any downstream use of 'representatives', 'dge', or 'annotate' will automatically use this result. If you want to use your unfiltered clusters instead, move or delete the `filter` folder.
 
-You will find the resulting file `BINge_clustering_result.filtered.tsv` at `/location/of/working/directory/filter/run_<hash>` or `/location/of/working/directory/filter/most_recent` if you have not run any other 'filter' analyses.
+BINge will not overwrite existing results. If you want to repeat a step, move or delete its folder first. Any steps which make use of its results should be redone as well; BINge will let you know if it finds files that are outdated.
+
+You will find the resulting file `BINge_clustering_result.filtered.tsv` at `/location/of/working/directory/filter`.
 
 ## pick 'representatives' from clustering results in a working directory
 Since each cluster represents a putative locus, you may want just one sequence from each cluster which you can take as being *representative* of all the other sequences in that cluster.
@@ -156,7 +159,7 @@ This could enable completeness analysis of clustering results using BUSCO/comple
 - We can also `--useSalmon` evidence to select a representative from a cluster based on its read depth, selecting for one which has the most alignments in your dataset.
 - You can use `--useGFF3` to select representatives that show up in a reference annotation. These sequences may have identifiers which make it easier to relate them to other datasets.
 
-You will find the resulting files at `/location/of/working/directory/representatives/run_<hash>` or `/location/of/working/directory/representatives/most_recent` if you have not run any other 'representatives' analyses.
+You will find the resulting files at `/location/of/working/directory/representatives`.
 Three files should exist, starting with the prefix `BINge_clustering_representatives` and ending with a file suffix where `.aa` contains protein sequences, `.cds` contains CDS, and `.mrna` contains the mRNA transcripts.
 
 ## 'dge' analysis of a working directory
@@ -165,7 +168,7 @@ This is done like:
 
 `BINge_post dge -d /location/of/working/directory`
 
-No optional parameters are needed for this submodule. It will create outputs at `/location/of/working/directory/dge/run_<hash>` or `/location/of/working/directory/dge/most_recent` if you have no run any other 'dge' analyses.
+No optional parameters are needed for this submodule. It will create outputs at `/location/of/working/directory/dge`.
 The contents of this directory include:
 
 - A `tx2gene.tsv` file which enables summarisation of transcript quantification values to the locus level as predicted by BINge clustering.
@@ -185,6 +188,6 @@ a `go.obo` file as found from [the Gene Ontology downloads site](https://geneont
 
 You can also provide the `--largeTable` option if you'd like the resulting table file to contain the full outfmt6 details rather than just the percentage identity, E-value, and bitscore of hits.
 
-You will find the resulting file `BINge_annotation.tsv` at `/location/of/working/directory/annotate/run_<hash>` or `/location/of/working/directory/annotate/most_recent` if you have not run any other 'annotate' analyses.
+You will find the resulting file `BINge_annotation.tsv` at `/location/of/working/directory/annotate`.
 The file contains a header to help with interpretation. Note however that the `Best_mapped_GOs_+_parents` column contains the same values as `Best_mapped_GOs` in addition to all their parent/ancestor terms. You should use
 the `Best_mapped_GOs_+_parents` GO terms in any subsequent enrichment analyses.

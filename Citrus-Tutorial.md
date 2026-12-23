@@ -90,10 +90,8 @@ For replicating the BINge study's results, there are two more processes to perfo
 Before starting, we should specify where our clustering result is.
 
 ```
-BINGEFILE=${PREFIX}/analysis/run_*/BINge_clustering_result.tsv
+BINGEFILE=${PREFIX}/analysis/BINge_clustering_result.tsv
 ```
-
-Each run is associated with a hash code (e.g., `run_55f34...`) and the above variable will set itself correctly so long as you've only run one analysis. If you have run multiple, set the appropriate run hash value explicitly.
 
 After this, we'll perform the evaluation for each reference file.
 
@@ -118,7 +116,7 @@ The second process is to use compleasm to score the completeness of the clusteri
 COMPLEASMDIR=/home/location/where/you/installed/compleasm_kit
 COMPLEASMDB=${COMPLEASMDIR}/db # or as appropriate
 LINEAGE=eudicots # or eudicotyledons with newer BUSCO ODB versions
-PROTEINFILE=${PREFIX}/representatives/run_*/BINge_clustering_representatives.aa
+PROTEINFILE=${PREFIX}/representatives/BINge_clustering_representatives.aa
 ```
 
 And then we can run the analysis like below.
