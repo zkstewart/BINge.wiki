@@ -21,7 +21,9 @@ some of them don't align to every genome.
 
 Isoforms and orthologs will align to the same place, and so they get clustered together. The same is true for copies of a gene which are so similar that reads can't be mapped uniquely to one or the other, since BINge will place a sequence in several locations if they're nearly identical.
 
-Finally, BINge finds any **_chimeras_** which contain more than one gene, such as when two neighbouring genes have been mistakenly predicted as one. These aren't clustered, since reads from one gene would be counted towards the other.
+Genes from distantly related species often can't be placed on each other's genomes, since they align poorly or not at all. Where that's the case, BINge will join clusters if their proteins are the best match of each other.
+
+BINge also finds any **_chimeras_** which contain more than one gene, such as when two neighbouring genes have been mistakenly predicted as one. These aren't clustered, since reads from one gene would be counted towards the other.
 
 # What to find in this Wiki
 Refer to the [Installing BINge](https://github.com/zkstewart/BINge/wiki/Installing-BINge) page for a detailed run-through of BINge's installation.

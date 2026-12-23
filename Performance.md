@@ -15,7 +15,7 @@ This page compares BINge around the time of its [publication](https://doi.org/10
 - **Far fewer genes are left out.** BINge used to remove sequences that looked like fragments or chimeras, and genes could be lost entirely as a result. This affected 7 - 12% of genes in citrus, compared to 2 - 4% now.
 - **Read separability is improved for most species.** Clusters are now a better match to the genes that reads can actually distinguish, which is the purpose of BINge.
 - **Agreement with annotated genes is mixed.** Scores are better for some species and worse for others. This is partly since genes that used to be left out are now included, and partly since BINge now does more to separate or join genes based on their similarity than how they were annotated.
-- **Fewer orthologs are grouped between distantly related species when using minimap2,** which is now the default aligner. You should consider using GMAP in this situation, see [Orthologs](#orthologs).
+- **Orthologs of distantly related species are now clustered together.** For example, this is true for 97% of human and mouse orthologs, compared to 52% before.
 
 ## What was compared
 | | Before | Now |
@@ -81,13 +81,26 @@ This asks whether genes that NCBI considers to be orthologs are clustered togeth
 |---|---|---|---|---|
 | Human | 0.972 | **0.974** | 0.986 | **0.991** |
 | Mouse | 0.992 | **0.996** | 0.994 | **0.997** |
-| Rat | 0.989 | **0.995** | 0.992 | **0.997** |
+| Rat | 0.989 | **0.996** | 0.992 | **0.997** |
 | Zebrafish | 0.910 | **0.914** | 0.932 | **0.938** |
-| All four together | 0.858 | 0.845 | 0.911 | **0.913** |
+| All four together | 0.858 | **0.958** | 0.911 | **0.975** |
 
-Each species scores better, but ARI is lower for all four together. This is caused by human and rodent genes, where the percentage of orthologs that were clustered together changed from 67 - 70% to 60 - 61%. There was no change between mouse and rat (95%).
+This is the percentage of orthologous genes that are clustered together for each pair of species.
 
-The reason is that minimap2 is less able to align sequences from distantly related species. GMAP was able to place 29% of mouse genes along the human genome compared to 23% with minimap2, when tested with 3,000 genes. If you are comparing species as different as these, use `--aligner gmap` when running 'initialise'.
+| Species | Before | Now |
+|---|---|---|
+| Mouse and rat | 90% | **99%** |
+| Human and mouse | 52% | **97%** |
+| Human and rat | 52% | **97%** |
+| Human and zebrafish | 0% | **87%** |
+| Mouse and zebrafish | 0% | **87%** |
+| Rat and zebrafish | 0% | **87%** |
+
+BINge used to rely on sequences being placed on the same genome, but many genes align poorly or not at all when species are distantly related. It now also joins clusters if their proteins are the best match of each other.
+
+NCBI finds orthologs partly through protein similarity as well, so this might favour BINge. As a separate test, we looked at the genes from different citrus species which are clustered only because of this new step. 92% of them are on the corresponding chromosome of the other species, compared to 94% for genes that were clustered using their location, and 11% for random pairs of genes.
+
+This works best when annotations are mostly complete. If a gene's true ortholog is missing, the gene might be joined to a relative of it instead. We tested this by leaving out half of the vertebrate clusters at random. The percentage of human and zebrafish genes clustered together which NCBI lists as orthologs fell from 73% to 56%, whereas it only fell from 99% to 97% for human and mouse.
 
 ## The same sequences
 As more genes are now included in results, the scores above are not based on the same sequences. These are the scores when limited to sequences which were clustered both before and now.
@@ -97,11 +110,11 @@ As more genes are now included in results, the scores above are not based on the
 | *Citrus maxima*, annotated genes | 38,150 | 0.952 | **0.958** | 0.953 | **0.956** |
 | *Citrus reticulata*, annotated genes | 37,793 | 0.967 | 0.966 | 0.962 | 0.958 |
 | *Citrus sinensis*, annotated genes | 43,984 | 0.983 | **0.987** | 0.980 | **0.982** |
-| Human, orthologs | 121,065 | 0.972 | **0.979** | 0.986 | **0.991** |
-| Mouse, orthologs | 73,667 | 0.992 | **0.997** | 0.994 | **0.998** |
-| Rat, orthologs | 55,514 | 0.989 | **0.996** | 0.993 | **0.997** |
+| Human, orthologs | 121,065 | 0.972 | **0.979** | 0.986 | **0.992** |
+| Mouse, orthologs | 73,667 | 0.992 | **0.998** | 0.994 | **0.998** |
+| Rat, orthologs | 55,514 | 0.989 | **0.997** | 0.993 | **0.997** |
 | Zebrafish, orthologs | 48,905 | 0.910 | **0.913** | 0.933 | **0.936** |
-| All vertebrates, orthologs | 299,151 | 0.858 | 0.844 | 0.912 | 0.908 |
+| All vertebrates, orthologs | 299,151 | 0.858 | **0.958** | 0.912 | **0.974** |
 
 ## Compact genomes
 Most genes in these annotations have just one isoform. ARI and AMI aren't informative when this is the case, so Normalised Mutual Information (NMI) is shown instead for how well clusters agree with annotated genes.

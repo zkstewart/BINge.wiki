@@ -48,8 +48,7 @@ BINge initialise -d /location/of/working/directory \
 ## Choosing an aligner
 During 'initialise', BINge aligns all sequences against each genome that was given to `-i`. This is done using minimap2 by default, and you can choose to use GMAP with `--aligner gmap`. Prior to version 1.3.0, GMAP was the only option.
 
-- Both programs give very similar clustering results for closely related species, and minimap2 is many times faster.
-- Consider using GMAP if your species are distantly related. In a test with human and mouse, GMAP was able to place 29% of mouse genes along the human genome compared to 23% with minimap2, which means more of their orthologs are clustered together.
+- Both programs give similar clustering results, but minimap2 is many times faster.
 - You should use GMAP if you want to reproduce results from an older version of BINge, or compare against them.
 - minimap2 needs about 2 GB of memory plus 6.5 GB for every billion bases in your largest genome e.g., 13 GB for zebrafish and 24 GB for human. It can use several more GB for each thread if your sequences have large introns, as is the case for human. BINge will warn you if your computer might not have enough, in which case you could try using fewer `--threads` or GMAP.
 - If the program you want to use isn't in your PATH, specify its location with `--minimap2Dir` or `--gmapDir`. Using `--gmapDir` implies that you want to use GMAP.
@@ -94,6 +93,8 @@ The fourth column indicates which input file the sequence came from, since diffe
 and `transcriptome` from `--ix`. Use `BINge view -d /location/of/working/directory` to see which file each of these refers to.
 
 Results from BINge versions prior to 1.2.0 lack the fourth column, and cannot be used with newer versions of `BINge_post`. You should run 'initialise' and 'cluster' again in a new directory to update them.
+
+Orthologs of distantly related species often can't be placed on the same genome, since they align poorly or not at all. Clusters are joined in this case if their proteins are the best match of each other, which might be a mix of *binned* and *unbinned* clusters; the result is shown as binned. This works best when your annotations are mostly complete, as a gene might be joined to a relative of its ortholog if the ortholog itself is missing.
 
 Alongside this is a file called `BINge_chimeras.tsv`. It lists the ID and input file of any sequences that contain more than one gene, which are left out of the clustering results. Sequences are considered to be chimeras if they contain most of the sequence from two different clusters, and these clusters don't overlap each other.
 
