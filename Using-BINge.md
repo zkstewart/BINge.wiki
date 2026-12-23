@@ -51,7 +51,7 @@ During 'initialise', BINge aligns all sequences against each genome that was giv
 - Both programs give very similar clustering results for closely related species, and minimap2 is many times faster.
 - Consider using GMAP if your species are distantly related. In a test with human and mouse, GMAP was able to place 29% of mouse genes along the human genome compared to 23% with minimap2, which means more of their orthologs are clustered together.
 - You should use GMAP if you want to reproduce results from an older version of BINge, or compare against them.
-- minimap2 needs enough memory to index each genome. As a guide, the 1.4 Gb zebrafish genome used 14 GB of memory; expect larger genomes to need proportionally more.
+- minimap2 needs about 2 GB of memory plus 6.5 GB for every billion bases in your largest genome e.g., 13 GB for zebrafish and 24 GB for human. It can use several more GB for each thread if your sequences have large introns, as is the case for human. BINge will warn you if your computer might not have enough, in which case you could try using fewer `--threads` or GMAP.
 - If the program you want to use isn't in your PATH, specify its location with `--minimap2Dir` or `--gmapDir`. Using `--gmapDir` implies that you want to use GMAP.
 - A working directory can only contain alignments from one program. If you resume a directory that was previously initialised, BINge will continue using the same program as before. To try the other one, initialise a new directory.
 
@@ -97,6 +97,8 @@ Results from BINge versions prior to 1.2.0 lack the fourth column, and cannot be
 
 Alongside this is a file called `BINge_chimeras.tsv`. It lists the ID and input file of any sequences that contain more than one gene, which are left out of the clustering results. Sequences are considered to be chimeras if they contain most of the sequence from two different clusters, and these clusters don't overlap each other.
 
+A summary is shown when clustering finishes, which includes how many annotated genes were left out because all of their sequences are chimeras. You can see this again with `BINge view -d /location/of/working/directory`.
+
 # Downstream processing of clustering results
 `BINge_post` offers several utilities to make use of a clustering result and/or convert it into more useful formats.
 Several of these utilities rely on or benefit from running a MMseqs2 search and/or mapping reads to sequences using salmon.
@@ -141,6 +143,17 @@ or which fail to obtain much read coverage.
 - The `--readLength` option should be specified if you `--useSalmon` since the read length is used to derive some automatic coverage cutoffs.
 - Alternatively, you might specify `--justDropUnbinned` to remove any *unbinned* sequence clusters and ignore any other fancy filtering.
   - This is *probably ideal* if you are confident that your genome reference(s) are highly complete, in which case *unbinned* sequences are likely to be spurious. This is *not ideal* if unbinned sequences may correspond to orphan genes that don't exist in your reference genome(s)!
+
+Each cluster is assessed in this order, only making use of the evidence that you've asked for:
+
+1. Retained if any sequence comes from a reference GFF3 (`--useGFF3`).
+2. Retained if any sequence has a significant BLAST result (`--useBLAST`).
+3. Removed if all reads combined provide less than 1x coverage (`--useSalmon`).
+4. Retained if the number of reads is above an automatic cut-off in at least two samples, or in the only sample if there's just one (`--useSalmon`).
+5. Retained if any sequence is at least 600 bp long, or as specified with `--length`.
+6. Otherwise, it is removed.
+
+Reads are counted for a cluster as a whole, since they're often divided between its isoforms and orthologs.
 
 After running 'filter', any downstream use of 'representatives', 'dge', or 'annotate' will automatically use this result. If you want to use your unfiltered clusters instead, move or delete the `filter` folder.
 
