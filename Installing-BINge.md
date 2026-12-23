@@ -39,7 +39,7 @@ conda config --set channel_priority strict
 Now, run the below command to set up a conda environment inclusive of all software and packages detailed at the [Prerequisites](https://github.com/zkstewart/BINge/wiki/Prerequisites) page. We will start by obtaining the Python packages and external bioinformatic software using the command below:
 
 ```
-conda create -n binge "python >=3.11,<=3.13" networkx scikit-learn intervaltree goatools biopython pyfaidx numpy scipy minimap2 gmap mmseqs2 salmon cd-hit "ncls >=0.0.68" -y
+conda create -n binge "python >=3.11,<=3.13" networkx scikit-learn intervaltree goatools biopython pyfaidx numpy scipy minimap2 gmap mmseqs2 salmon "ncls >=0.0.68" -y
 conda activate binge
 ```
 

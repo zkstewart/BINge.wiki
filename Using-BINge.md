@@ -87,6 +87,9 @@ cluster_num  sequence_id  cluster_type  sequence_file
 Hence, it contains one comment line at the start, followed by a header row, then by the actual results rows. Sequences with the same cluster number (first column) belong to the same
 cluster group, with the sequence's ID (second column) followed by whether the cluster was binned or unbinned (third column).
 
+Sequences that could not be placed in any genome are first clustered with each other. Each of these clusters will then join a *binned* cluster if its sequences are similar enough, in which case they're also shown as binned.
+How similar they need to be is learned from how well your sequences align to the genomes of other species. Clusters that don't belong with any binned sequences are shown as *unbinned*.
+
 The fourth column indicates which input file the sequence came from, since different files are allowed to contain the same sequence IDs. Files are numbered in the order that you provided them, with `genome` being from `-i`, `annotations` from `--ig`,
 and `transcriptome` from `--ix`. Use `BINge view -d /location/of/working/directory` to see which file each of these refers to.
 

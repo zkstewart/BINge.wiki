@@ -19,7 +19,7 @@ It also calls upon external programs including:
 
 And optionally:
 - GMAP (http://research-pub.gene.com/gmap/); an alternative to minimap2, and the only aligner available prior to BINge version 1.3.0
-- CD-HIT (https://sites.google.com/view/cd-hit)
+- CD-HIT (https://sites.google.com/view/cd-hit); only used by the `cdhit_parameter_pipeline.py` utility
 
 BINge has been developed on Linux and within Windows Subsystem for Linux (WSL), although it should work on any system which can run the aforementioned prerequisite packages and programs. You should make sure all external programs are installed and locateable within your system PATH variable, although BINge does allow you to explicitly indicate some program locations e.g., `--mmseqsDir` and `--minimap2Dir`.
 
